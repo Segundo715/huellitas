@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdoptionFormDialog } from '@/components/adoptions/adoption-form-dialog';
+import { FriendAdoptionLikesSection } from '@/components/friend-adoption-likes-section';
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
 import { FilterChip, PageHeader, StatCard } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -355,6 +356,8 @@ export function AdoptionManager({ view }: { view: View }) {
         <StatCard label="Aprobadas" value={loading ? '—' : stats.approved} icon={CheckCircle2} tone="emerald" />
         <StatCard label="Estancadas" value={loading ? '—' : stats.stale} icon={Clock} tone="rose" hint={`Sin movimiento en ${STALE_AFTER_DAYS}+ días`} />
       </section>
+
+      {view === 'lista' ? <FriendAdoptionLikesSection /> : null}
 
       {loadError ? (
         <Card className="border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">

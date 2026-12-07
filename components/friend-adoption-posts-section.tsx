@@ -88,7 +88,13 @@ export function FriendAdoptionPostsSection() {
                   </div>
                 )}
                 <CardHeader>
-                  <CardTitle className="text-base">En adopción</CardTitle>
+                  <CardTitle className="flex items-center justify-between gap-3 text-base">
+                    En adopción
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                      <Heart aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
+                      {post.like_count}
+                    </span>
+                  </CardTitle>
                   <CardDescription>{new Date(post.created_at).toLocaleDateString('es-MX')}</CardDescription>
                 </CardHeader>
                 {post.description ? <CardContent className="pt-0 text-sm text-muted-foreground">{post.description}</CardContent> : null}

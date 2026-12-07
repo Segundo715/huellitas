@@ -23,6 +23,7 @@ export type FriendAdoptionPost = {
   description: string | null;
   image_url: string | null;
   created_at: string;
+  like_count: number;
 };
 
 export type FriendFundraisingEvent = {
@@ -65,7 +66,7 @@ export async function listFriendCitizenReports(supabase: SupabaseClient): Promis
 export async function listFriendAdoptionPosts(supabase: SupabaseClient): Promise<FriendAdoptionPost[]> {
   const { data, error } = await supabase
     .from('huellitas_shared_adoption_posts')
-    .select('id,description,image_url,created_at')
+    .select('id,description,image_url,created_at,like_count')
     .order('created_at', { ascending: false });
 
   if (error) fail('las publicaciones de adopción compartidas', error);

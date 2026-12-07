@@ -1,6 +1,7 @@
 -- Ejecutar en el proyecto Supabase compartido, con autorización de su propietario.
 -- Publica solo alertas SOS visibles/no sensibles, reportes sin datos de contacto,
--- publicaciones públicas de adopción, conteos de solicitudes y eventos solidarios.
+-- publicaciones públicas de adopción con likes agregados, conteos de solicitudes
+-- y eventos solidarios.
 
 create or replace view public.huellitas_shared_alerts
 with (security_barrier = true)
@@ -30,12 +31,19 @@ where status in ('Pendiente', 'Aprobado');
 create or replace view public.huellitas_shared_adoption_posts
 with (security_barrier = true)
 as
-select id, description, image_url, created_at
-from public.posts
-where type::text = 'ADOPTION'
-  and moderation_status = 'visible'
-  and is_sensitive is false
-  and sensitive_by_staff is false;
+select
+  p.id,
+  p.description,
+  p.image_url,
+  p.created_at,
+  count(l.post_id)::integer as like_count
+from public.posts p
+left join public.post_likes l on l.post_id = p.id
+where p.type::text = 'ADOPTION'
+  and p.moderation_status = 'visible'
+  and p.is_sensitive is false
+  and p.sensitive_by_staff is false
+group by p.id, p.description, p.image_url, p.created_at;
 
 create or replace view public.huellitas_shared_adoption_counts
 with (security_barrier = true)
