@@ -5,7 +5,7 @@ import { getSupabasePublicConfig, isDemoMode } from '@/lib/supabase/config';
 
 // Páginas abiertas al público (adopción y archivos para buscadores). Todo lo demás exige sesión y rol.
 const PUBLIC_PREFIXES = ['/adopta'];
-const PUBLIC_FILES = ['/robots.txt', '/sitemap.xml'];
+const PUBLIC_FILES = ['/manifest.webmanifest', '/robots.txt', '/sitemap.xml'];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_FILES.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
