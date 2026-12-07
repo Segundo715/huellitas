@@ -167,13 +167,13 @@ export function AnimalFormDialog({
 
           <div className="space-y-2">
             <Label htmlFor="animal-age">Edad (años)</Label>
-            <Input id="animal-age" type="number" min="0" step="0.1" inputMode="decimal" value={form.age_years} onChange={(e) => set('age_years', e.target.value)} aria-invalid={Boolean(errors.age_years)} className="appearance-none" />
+            <Input id="animal-age" type="number" min="0" step="0.1" inputMode="decimal" value={form.age_years} onChange={(e) => set('age_years', e.target.value)} aria-invalid={Boolean(errors.age_years)} />
             <FieldError message={errors.age_years} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="animal-weight">Peso (kg)</Label>
-            <Input id="animal-weight" type="number" min="0" step="0.1" inputMode="decimal" value={form.weight_kg} onChange={(e) => set('weight_kg', e.target.value)} placeholder="18.5" aria-invalid={Boolean(errors.weight_kg)} className="appearance-none" />
+            <Input id="animal-weight" type="number" min="0" step="0.1" inputMode="decimal" value={form.weight_kg} onChange={(e) => set('weight_kg', e.target.value)} placeholder="18.5" aria-invalid={Boolean(errors.weight_kg)} />
             <FieldError message={errors.weight_kg} />
           </div>
 

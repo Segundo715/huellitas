@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Info, KeyRound, Loader2, MapPin, PencilLine, RefreshCw, Search, ShieldCheck, UserCog, UserX, Users } from 'lucide-react';
+import { KeyRound, Loader2, MapPin, PencilLine, RefreshCw, Search, ShieldCheck, UserCog, UserX, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/components/auth-provider';
 import { FilterChip, PageHeader, StatCard } from '@/components/page-header';
@@ -187,18 +187,6 @@ export function UsersManager() {
         <StatCard label="Voluntarios" value={loading ? '—' : counts.voluntario} icon={Users} tone="emerald" />
         <StatCard label="Sin rol" value={loading ? '—' : counts.none} icon={UserX} tone={counts.none ? 'amber' : 'slate'} hint={counts.none ? 'No pueden entrar todavía' : 'Todos asignados'} />
       </section>
-
-      <div className="flex gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-4 text-sm text-sky-800">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <div>
-          <p className="font-semibold">¿Cómo agrego a alguien?</p>
-          <p className="mt-0.5">
-            {isDemoMode()
-              ? 'En modo demo los usuarios son de prueba. En modo real se crean en Supabase.'
-              : 'Usa «Crear cuenta» para dar de alta a un operador, voluntario o administrador con correo y contraseña inicial. La persona puede cambiar su foto y nombre en Mi perfil.'}
-          </p>
-        </div>
-      </div>
 
       {loadError ? <ErrorBanner message={loadError} /> : null}
 
