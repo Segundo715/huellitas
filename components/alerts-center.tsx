@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlarmClock, ArrowRight, CalendarX, CheckCircle2, Flame, HeartCrack, Package, RefreshCw, ShieldAlert, Siren, type LucideIcon } from 'lucide-react';
 import { FilterChip, PageHeader, StatCard } from '@/components/page-header';
+import { FriendCommunityAlertsSection } from '@/components/friend-community-alerts-section';
 import { EmptyState } from '@/components/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -120,6 +121,8 @@ export function AlertsCenter() {
           </Button>
         }
       />
+
+      <FriendCommunityAlertsSection />
 
       <section className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <StatCard label="Urgentes" value={loading ? '—' : count('Alta')} icon={Flame} tone={count('Alta') ? 'rose' : 'emerald'} />

@@ -5,14 +5,14 @@ import Image from 'next/image';
 import { PawPrint, RefreshCw } from 'lucide-react';
 import { ageLabel, type PublicAnimal } from '@/lib/data/public-adoption';
 import { listFriendAnimals } from '@/lib/data/friend-animals';
-import { createFriendClient, getFriendAnimalPhotoUrl } from '@/lib/supabase/friend-client';
+import { createFriendClient, getFriendPhotoUrl } from '@/lib/supabase/friend-client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 function FriendAnimalPhoto({ animal, client }: { animal: PublicAnimal; client: NonNullable<ReturnType<typeof createFriendClient>> }) {
-  const photoUrl = getFriendAnimalPhotoUrl(animal.photo_webp, client);
+  const photoUrl = getFriendPhotoUrl(animal.photo_webp, client);
 
   return photoUrl ? (
     <Image
@@ -24,8 +24,9 @@ function FriendAnimalPhoto({ animal, client }: { animal: PublicAnimal; client: N
       className="h-44 w-full object-cover"
     />
   ) : (
-    <div className="flex h-44 items-center justify-center bg-accent text-accent-foreground">
+    <div className="flex h-44 flex-col items-center justify-center gap-2 bg-accent text-accent-foreground">
       <PawPrint aria-hidden="true" className="h-10 w-10" />
+      <span className="text-xs">Sin foto asociada</span>
     </div>
   );
 }

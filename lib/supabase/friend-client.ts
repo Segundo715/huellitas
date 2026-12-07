@@ -1,6 +1,6 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const FRIEND_PHOTO_BUCKET = 'sos_imagenes';
+const FRIEND_PHOTO_BUCKET = 'sos_images';
 let friendClient: SupabaseClient | null = null;
 
 export function getFriendSupabasePublicConfig() {
@@ -20,7 +20,7 @@ export function createFriendClient(): SupabaseClient | null {
   return friendClient;
 }
 
-export function getFriendAnimalPhotoUrl(photo: string | null, client: SupabaseClient): string | null {
+export function getFriendPhotoUrl(photo: string | null, client: SupabaseClient): string | null {
   const value = photo?.trim();
   if (!value) return null;
   if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(value)) return value;
@@ -39,7 +39,7 @@ export function getFriendAnimalPhotoUrl(photo: string | null, client: SupabaseCl
     }
   }
 
-  const objectPath = value.replace(/^\/+/, '').replace(/^sos_imagenes\//, '');
+  const objectPath = value.replace(/^\/+/, '').replace(/^sos_images\//, '');
   if (!objectPath || objectPath.split('/').some((part) => part === '.' || part === '..')) return null;
   return client.storage.from(FRIEND_PHOTO_BUCKET).getPublicUrl(objectPath).data.publicUrl;
 }

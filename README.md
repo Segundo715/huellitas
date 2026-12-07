@@ -54,7 +54,7 @@ NEXT_PUBLIC_SITE_URL=https://tu-dominio.com
 
 La clave publicable se utiliza con RLS. No pongas claves `sb_secret_*` ni `service_role` en variables `NEXT_PUBLIC_*` ni en el navegador. El modo real es el predeterminado. El demo solo se habilita localmente, fuera de producción, configurando explícitamente `NEXT_PUBLIC_DEMO_MODE=true`; jamás se usa para autorizar el sitio publicado.
 
-La fuente externa es opcional y solo lectura. En el proyecto compartido, el propietario debe revisar y ejecutar `supabase-friend-animals-readonly.sql`; la vista expone únicamente animales disponibles o reservados y sus campos de presentación, nunca notas internas ni ubicación. El bucket público `sos_imagenes` se usa para las fotos. Configura la URL y publishable key de ese proyecto en `.env.local` y en Vercel; no uses una clave `sb_secret_*`.
+La fuente externa es opcional y solo lectura. En el proyecto compartido, el propietario debe revisar y ejecutar `supabase-friend-animals-readonly.sql` y `supabase-friend-community-readonly.sql`. Las vistas limitan los animales a sus campos de presentación, las alertas a reportes públicos y no sensibles, y las solicitudes de adopción a conteos anónimos; no se exponen teléfonos ni datos de contacto. Las fotos públicas usan el bucket `sos_images`. Configura la URL y publishable key de ese proyecto en `.env.local` y en Vercel; no uses una clave `sb_secret_*`. Si un animal no tiene foto asociada en su registro, la app indicará que falta en vez de asignarle una imagen de otro caso.
 
 ## Conectar Supabase (modo real)
 

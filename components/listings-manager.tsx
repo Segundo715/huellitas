@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cat, Check, Dog, Home, ImagePlus, Loader2, Mail, MapPin, MessageCircle, MoreHorizontal, PawPrint, PencilLine, Phone, Plus, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
+import { FriendAdoptionPostsSection } from '@/components/friend-adoption-posts-section';
 import { FilterChip, PageHeader, StatCard } from '@/components/page-header';
 import { EmptyState, ErrorBanner, FieldError } from '@/components/states';
 import { Badge } from '@/components/ui/badge';
@@ -323,6 +324,8 @@ export function ListingsManager() {
           })}
         </div>
       )}
+
+      <FriendAdoptionPostsSection />
 
       <ListingFormDialog open={formOpen} onOpenChange={setFormOpen} listing={editing} onSaved={upsert} />
       <ConfirmDeleteDialog
