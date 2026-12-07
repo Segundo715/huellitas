@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Heart, RefreshCw } from 'lucide-react';
 import { FavoriteButton } from '@/components/public/animal-card';
 import { Tilt } from '@/components/public/tilt';
@@ -104,7 +105,8 @@ export function FriendAdoptionPostsSection(props: FeedProps | CatalogProps = {})
 
               return (
                 <Tilt key={post.id}>
-                  <article className="group flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-card transition-shadow duration-300 hover:shadow-lift">
+                  <Link href={`/adopta/compartida/${post.id}`} className="group block h-full">
+                  <article className="flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-card transition-shadow duration-300 hover:shadow-lift">
                     <div className="shine relative aspect-square overflow-hidden">
                       {photoUrl ? (
                         <Image src={photoUrl} alt="Mascota en adopción" width={640} height={640} unoptimized className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -138,6 +140,7 @@ export function FriendAdoptionPostsSection(props: FeedProps | CatalogProps = {})
                       </div>
                     </div>
                   </article>
+                  </Link>
                 </Tilt>
               );
             })}

@@ -73,6 +73,8 @@ Para crear solo los perfiles y roles de staff sin instalar las demás tablas del
 
 Para crear solo la tabla de solicitudes internas del refugio, ejecuta [supabase-shelter-adoptions.sql](supabase-shelter-adoptions.sql). No modifica `adoption_requests` de Android.
 
+Para recibir en el panel las solicitudes de publicaciones de adopción compartidas, ejecuta [supabase-shared-adoption-requests.sql](supabase-shared-adoption-requests.sql) en el Supabase principal después de crear `shelter_adoption_requests`. Las solicitudes se guardan en la bandeja del panel e incluyen el enlace a la publicación compartida.
+
 Antes de ejecutar el esquema en el proyecto compartido, coordina el orden de scripts con el equipo Android y revisa cualquier tabla compartida adicional. No ejecutes una copia anterior del esquema que use los nombres `profiles` o `adoption_requests`.
 
 Para habilitar únicamente las fotos de perfil, ejecuta [supabase-profile-storage.sql](supabase-profile-storage.sql) en el SQL Editor. Ese archivo crea el bucket privado y sus políticas sin modificar tablas de la app Android.

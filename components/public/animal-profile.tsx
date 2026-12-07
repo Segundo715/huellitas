@@ -24,6 +24,7 @@ import {
   publicRequestSchema,
   submitAdoptionRequest,
   type PublicAnimal,
+  type PublicRequestSubmission,
   type PublicRequestValues,
 } from '@/lib/data/public-adoption';
 import { fieldErrors } from '@/lib/data/table-store';
@@ -45,7 +46,13 @@ function Answer({ value }: { value: boolean | null | undefined }) {
   );
 }
 
-function RequestForm({ animal }: { animal: PublicAnimal }) {
+export function PublicAdoptionRequestForm({
+  targetName,
+  onSubmit,
+}: {
+  targetName: string;
+  onSubmit: (values: PublicRequestSubmission) => Promise<void>;
+}) {
   const [form, setForm] = useState<PublicRequestValues>(emptyPublicRequest);
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
@@ -71,7 +78,7 @@ function RequestForm({ animal }: { animal: PublicAnimal }) {
     }
     setSending(true);
     try {
-      await submitAdoptionRequest(createClient(), animal, parsed.data);
+      await onSubmit(parsed.data);
       setSent(true);
       celebrate();
       sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -87,11 +94,11 @@ function RequestForm({ animal }: { animal: PublicAnimal }) {
       <div ref={sectionRef} id="solicitud" className="scroll-mt-24 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100">
         <CheckCircle2 className="h-10 w-10 text-emerald-500" />
         <h3 className="mt-3 font-display text-2xl font-extrabold">¡Gracias, {form.name.split(' ')[0]}! <PawPrint aria-hidden="true" className="inline h-6 w-6 text-emerald-500" /></h3>
-        <p className="mt-2">Recibimos tu solicitud para adoptar a {animal.name}. Esto es lo que sigue:</p>
+        <p className="mt-2">Recibimos tu solicitud para adoptar a {targetName}. Esto es lo que sigue:</p>
         <ol className="mt-4 space-y-2 text-sm">
           <li><strong>1.</strong> Revisamos tu solicitud (1 a 3 días hábiles).</li>
           <li><strong>2.</strong> Te llamamos al {form.phone} para una breve entrevista.</li>
-          <li><strong>3.</strong> Agendamos una visita para que conozcas a {animal.name} en persona.</li>
+          <li><strong>3.</strong> Agendamos una visita para que conozcas a {targetName} en persona.</li>
         </ol>
         <Button variant="outline" className="mt-5 bg-white/60 dark:bg-transparent" asChild>
           <Link href="/adopta#animales">Seguir viendo animales</Link>
@@ -102,7 +109,7 @@ function RequestForm({ animal }: { animal: PublicAnimal }) {
 
   return (
     <div ref={sectionRef} id="solicitud" className="scroll-mt-24 rounded-3xl border bg-card p-6 shadow-card">
-      <h2 className="font-display text-2xl font-extrabold">Quiero adoptar a {animal.name}</h2>
+      <h2 className="font-display text-2xl font-extrabold">Quiero adoptar a {targetName}</h2>
       <p className="mt-1 text-sm text-muted-foreground">Enviar la solicitud no te compromete. Te contactaremos para conocernos.</p>
       <form onSubmit={handleSubmit} className="mt-5 grid gap-4 sm:grid-cols-2" noValidate>
         <div className="space-y-2 sm:col-span-2">
@@ -140,7 +147,7 @@ function RequestForm({ animal }: { animal: PublicAnimal }) {
             rows={4}
             value={form.message}
             onChange={(e) => set('message', e.target.value)}
-            placeholder={`¿Quiénes viven en casa? ¿Tienes otras mascotas? ¿Por qué te gustaría adoptar a ${animal.name}?`}
+            placeholder={`¿Quiénes viven en casa? ¿Tienes otras mascotas? ¿Por qué te gustaría adoptar a ${targetName}?`}
             aria-invalid={Boolean(errors.message)}
           />
           <FieldError message={errors.message} />
@@ -308,7 +315,10 @@ export function AnimalProfile({ id }: { id: string }) {
               <p className="mt-1 text-sm">Su adopción está en proceso. Si no se concreta, volverá a estar disponible aquí. Mientras tanto, ¡mira a sus compañeros!</p>
             </div>
           ) : (
-            <RequestForm animal={animal} />
+            <PublicAdoptionRequestForm
+              targetName={animal.name}
+              onSubmit={(values) => submitAdoptionRequest(createClient(), animal, values)}
+            />
           )}
         </div>
       </div>

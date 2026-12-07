@@ -20,6 +20,7 @@ export type AdoptionRequest = {
   city: string | null;
   animal_id: string | null;
   animal_name: string;
+  shared_post_id: string | null;
   stage: string;
   priority: string;
   source: string;
@@ -44,6 +45,7 @@ export const adoptionFormSchema = z.object({
   city: optionalText(120),
   animal_id: z.string().transform((value) => value || null),
   animal_name: z.string().trim().min(1, 'Elige o escribe el animal de interés.').max(80, 'Máximo 80 caracteres.'),
+  shared_post_id: z.string().uuid().nullable().optional(),
   stage: z.enum(ADOPTION_STAGES),
   priority: z.enum(ADOPTION_PRIORITIES),
   source: z.enum(ADOPTION_SOURCES),
@@ -62,6 +64,7 @@ export const emptyAdoptionForm: AdoptionFormValues = {
   city: '',
   animal_id: '',
   animal_name: '',
+  shared_post_id: null,
   stage: 'Nueva',
   priority: 'Media',
   source: 'Web',
@@ -82,6 +85,7 @@ export function adoptionToForm(request: AdoptionRequest): AdoptionFormValues {
     city: request.city ?? '',
     animal_id: request.animal_id ?? '',
     animal_name: request.animal_name,
+    shared_post_id: request.shared_post_id ?? null,
     stage: pick(ADOPTION_STAGES, request.stage, 'Nueva'),
     priority: pick(ADOPTION_PRIORITIES, request.priority, 'Media'),
     source: pick(ADOPTION_SOURCES, request.source, 'Otro'),
@@ -140,7 +144,7 @@ export const STALE_AFTER_DAYS = 5;
 const DEMO_KEY = 'huellitas-demo-adoptions-v2';
 const LEGACY_KEY = 'huellitas-demo-adoption-leads';
 
-const SELECT_COLUMNS = 'id,applicant_name,email,phone,city,animal_id,animal_name,stage,priority,source,housing,assignee,notes,created_at,updated_at';
+const SELECT_COLUMNS = 'id,applicant_name,email,phone,city,animal_id,animal_name,shared_post_id,stage,priority,source,housing,assignee,notes,created_at,updated_at';
 
 type LegacyLead = (typeof seedLeads)[number];
 
@@ -157,6 +161,7 @@ function fromLegacy(lead: LegacyLead, index: number): AdoptionRequest {
     city: lead.city,
     animal_id: seedAnimals.find((animal) => animal.name === lead.animal)?.id ?? null,
     animal_name: lead.animal,
+    shared_post_id: null,
     stage: legacyStages[lead.status] ?? pick(ADOPTION_STAGES, lead.status, 'Nueva'),
     priority: pick(ADOPTION_PRIORITIES, lead.priority, 'Media'),
     source: pick(ADOPTION_SOURCES, lead.source, 'Otro'),
@@ -183,6 +188,9 @@ function fail(action: string, error: { message: string; code?: string }): never 
   if (error.code === '42501' || /row-level security/i.test(error.message)) {
     throw new Error(`No tienes permiso para ${action}.`);
   }
+  if (error.code === '42703' && /shared_post_id/i.test(error.message)) {
+    throw new Error('Falta la migración de adopciones compartidas. Ejecuta supabase-shared-adoption-requests.sql en el SQL Editor.');
+  }
   if (error.code === '42P01' || /does not exist/i.test(error.message)) {
     throw new Error('Falta shelter_adoption_requests en Supabase. Ejecuta supabase-shelter-adoptions.sql en el SQL Editor.');
   }
@@ -200,7 +208,7 @@ export async function listAdoptions(supabase: SupabaseClient | null): Promise<Ad
 export async function createAdoption(supabase: SupabaseClient | null, payload: AdoptionPayload): Promise<AdoptionRequest> {
   if (!supabase) {
     const now = new Date().toISOString();
-    const request: AdoptionRequest = { id: crypto.randomUUID(), ...payload, created_at: now, updated_at: now };
+    const request: AdoptionRequest = { id: crypto.randomUUID(), ...payload, shared_post_id: payload.shared_post_id ?? null, created_at: now, updated_at: now };
     writeDemoValue(DEMO_KEY, [request, ...readDemoRequests()]);
     return request;
   }

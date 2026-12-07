@@ -73,6 +73,17 @@ export async function listFriendAdoptionPosts(supabase: SupabaseClient): Promise
   return data as FriendAdoptionPost[];
 }
 
+export async function getFriendAdoptionPost(supabase: SupabaseClient, id: string): Promise<FriendAdoptionPost | null> {
+  const { data, error } = await supabase
+    .from('huellitas_shared_adoption_posts')
+    .select('id,description,image_url,created_at,like_count')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error) fail('la publicación de adopción compartida', error);
+  return data as FriendAdoptionPost | null;
+}
+
 export async function getFriendPendingAdoptionCount(supabase: SupabaseClient): Promise<number> {
   const { data, error } = await supabase
     .from('huellitas_shared_adoption_counts')

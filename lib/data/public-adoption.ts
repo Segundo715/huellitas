@@ -77,11 +77,12 @@ export const publicRequestSchema = z.object({
   website: z.string(),
 });
 
+export type PublicRequestSubmission = z.output<typeof publicRequestSchema>;
 export type PublicRequestValues = Omit<z.input<typeof publicRequestSchema>, 'housing' | 'accepted'> & { housing: string; accepted: boolean };
 
 export const emptyPublicRequest: PublicRequestValues = { name: '', email: '', phone: '', city: '', housing: '', message: '', accepted: false, website: '' };
 
-export async function submitAdoptionRequest(supabase: SupabaseClient | null, animal: PublicAnimal, values: z.output<typeof publicRequestSchema>): Promise<void> {
+export async function submitAdoptionRequest(supabase: SupabaseClient | null, animal: PublicAnimal, values: PublicRequestSubmission): Promise<void> {
   if (!supabase) {
     if (values.website) return;
     await createAdoption(null, {
@@ -114,6 +115,52 @@ export async function submitAdoptionRequest(supabase: SupabaseClient | null, ani
   if (error) {
     // Los mensajes de la función ya están escritos para el visitante.
     if (['22023', '23505', '54000', 'P0002'].includes(error.code ?? '')) throw new Error(error.message);
+    if (/fetch/i.test(error.message)) throw new Error('No hay conexión. Revisa tu internet e intenta de nuevo.');
+    throw new Error('No pudimos enviar tu solicitud. Intenta de nuevo en un momento.');
+  }
+}
+
+export async function submitSharedAdoptionRequest(
+  supabase: SupabaseClient | null,
+  postId: string,
+  values: PublicRequestSubmission,
+): Promise<void> {
+  if (!supabase) {
+    if (values.website) return;
+    await createAdoption(null, {
+      applicant_name: values.name,
+      email: values.email,
+      phone: values.phone,
+      city: values.city || null,
+      animal_id: null,
+      animal_name: 'Publicación compartida',
+      shared_post_id: postId,
+      stage: 'Nueva',
+      priority: 'Media',
+      source: 'Web',
+      housing: values.housing,
+      assignee: null,
+      notes: `Publicación compartida ${postId}\n\n${values.message}`,
+    });
+    return;
+  }
+
+  const { error } = await supabase.rpc('submit_shared_adoption_request', {
+    p_post_id: postId,
+    p_name: values.name,
+    p_email: values.email,
+    p_phone: values.phone,
+    p_city: values.city,
+    p_housing: values.housing,
+    p_message: values.message,
+    p_accepted: values.accepted,
+    p_website: values.website,
+  });
+  if (error) {
+    if (['22023', '23505', '54000', 'P0002'].includes(error.code ?? '')) throw new Error(error.message);
+    if (error.code === 'PGRST202' || /submit_shared_adoption_request/i.test(error.message)) {
+      throw new Error('Falta activar el formulario compartido. Ejecuta supabase-shared-adoption-requests.sql en el Supabase principal.');
+    }
     if (/fetch/i.test(error.message)) throw new Error('No hay conexión. Revisa tu internet e intenta de nuevo.');
     throw new Error('No pudimos enviar tu solicitud. Intenta de nuevo en un momento.');
   }

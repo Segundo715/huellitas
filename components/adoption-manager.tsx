@@ -403,7 +403,13 @@ export function AdoptionManager({ view }: { view: View }) {
                           </button>
                         </TableCell>
                         <TableCell>
-                          {request.animal_id && animalsById.has(request.animal_id) ? (
+                          {request.shared_post_id ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-medium">{request.animal_name}</span>
+                              <Badge variant="info">App amiga</Badge>
+                              <Link href={`/adopta/compartida/${request.shared_post_id}`} className="text-xs text-primary hover:underline">Ver publicación</Link>
+                            </div>
+                          ) : request.animal_id && animalsById.has(request.animal_id) ? (
                             <Link href={`/animales/${request.animal_id}`} className="font-medium hover:text-primary">{request.animal_name}</Link>
                           ) : (
                             <span className="text-muted-foreground">{request.animal_name}</span>
@@ -433,10 +439,20 @@ export function AdoptionManager({ view }: { view: View }) {
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         <Badge variant={adoptionStageVariant(request.stage)}>{request.stage}</Badge>
                         <Badge variant={adoptionPriorityVariant(request.priority)}>{request.priority}</Badge>
+                        {request.shared_post_id ? <Badge variant="info">App amiga</Badge> : null}
                         {staleBadge(request)}
                       </div>
                     </button>
-                    {rowActions(request)}
+                    <div className="flex items-center gap-1">
+                      {request.shared_post_id ? (
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link href={`/adopta/compartida/${request.shared_post_id}`} aria-label="Ver publicación compartida">
+                            <Eye />
+                          </Link>
+                        </Button>
+                      ) : null}
+                      {rowActions(request)}
+                    </div>
                   </li>
                 ))}
               </ul>
