@@ -14,6 +14,7 @@ Panel administrativo para gestionar un refugio de animales, su inventario, solic
 - Login seguro con Supabase Auth
 - Gestión de cuentas staff desde Usuarios, con rol asignado en `app_metadata`
 - Perfil personal editable con avatar en un bucket privado de Supabase Storage
+- Catálogo público `/adopta` instalable como app (PWA) desde el navegador
 - Dashboard con datos reales: animales, adopciones en proceso, alertas de inventario, balance del mes y lista de pendientes (vista simplificada para voluntarios)
 - Gestión de animales / expedientes
 - Inventario con control de stock y caducidad

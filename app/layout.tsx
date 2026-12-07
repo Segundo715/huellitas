@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: { default: 'Huellitas', template: '%s · Huellitas' },
   description: 'Refugio de animales rescatados: adopciones, cuidados y gestión del refugio.',
   applicationName: 'Huellitas',
+  appleWebApp: { capable: true, title: 'Huellitas', statusBarStyle: 'default' },
   openGraph: { siteName: 'Huellitas', locale: 'es_MX', type: 'website' },
 };
 
