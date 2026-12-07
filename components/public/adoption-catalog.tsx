@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, Baby, CalendarHeart, Cat, Dog, ClipboardCheck, FileText, Heart, Home, IdCard, MessageCircleQuestion, PawPrint, Search, ShieldCheck, Sparkles, Stethoscope, X } from 'lucide-react';
 import { AnimatedNumber } from '@/components/animated-number';
-import { FriendAnimalsSection } from '@/components/friend-animals-section';
+import { FriendAdoptionPostsSection } from '@/components/friend-adoption-posts-section';
 import { AnimalCard } from '@/components/public/animal-card';
 import { HeroCollage, PawTrail, PhotoMarquee, RotatingWord } from '@/components/public/hero-fx';
 import { CountUp, Reveal, RevealHeading } from '@/components/public/reveal';
@@ -260,7 +260,7 @@ export function AdoptionCatalog() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pb-10">
-        <FriendAnimalsSection availableOnly hideWhenUnconfigured />
+        <FriendAdoptionPostsSection />
       </div>
 
       {/* Por qué adoptar */}

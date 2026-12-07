@@ -31,13 +31,7 @@ function FriendAnimalPhoto({ animal, client }: { animal: PublicAnimal; client: N
   );
 }
 
-export function FriendAnimalsSection({
-  availableOnly = false,
-  hideWhenUnconfigured = false,
-}: {
-  availableOnly?: boolean;
-  hideWhenUnconfigured?: boolean;
-} = {}) {
+export function FriendAnimalsSection({ availableOnly = false }: { availableOnly?: boolean } = {}) {
   const [animals, setAnimals] = useState<PublicAnimal[]>([]);
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(false);
@@ -67,8 +61,6 @@ export function FriendAnimalsSection({
   useEffect(() => {
     void load();
   }, [load]);
-
-  if (hideWhenUnconfigured && !configured && !loading) return null;
 
   return (
     <section className="space-y-4">
