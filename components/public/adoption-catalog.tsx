@@ -260,7 +260,13 @@ export function AdoptionCatalog() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pb-10">
-        <FriendAdoptionPostsSection />
+        <FriendAdoptionPostsSection
+          publicCatalog
+          search={search}
+          onlyFavorites={onlyFavorites}
+          favoriteIds={favorites.ids}
+          onToggleFavorite={favorites.toggle}
+        />
       </div>
 
       {/* Por qué adoptar */}
