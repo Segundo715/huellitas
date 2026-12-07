@@ -11,7 +11,6 @@ import {
   Heart,
   Home,
   LayoutDashboard,
-  LifeBuoy,
   Package,
   PartyPopper,
   PawPrint,
@@ -68,7 +67,6 @@ export const navSections: NavSection[] = [
     items: [
       { label: 'Reportes', href: '/reportes', icon: BarChart3, shortcut: 'R', keywords: 'ciudadanos denuncias' },
       { label: 'Alertas', href: '/reportes/alertas', icon: AlertTriangle, keywords: 'avisos urgentes' },
-      { label: 'Soporte', href: '/soporte', icon: LifeBuoy, shortcut: 'M', keywords: 'moderación denuncias reportes comunidad app ocultar bloquear' },
       { label: 'Usuarios', href: '/usuarios', icon: Users, shortcut: 'U', keywords: 'equipo roles permisos' },
     ],
   },

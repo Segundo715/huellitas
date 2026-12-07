@@ -20,7 +20,6 @@ Panel administrativo para gestionar un refugio de animales, su inventario, solic
 - Solicitudes de adopción en Supabase: vista de lista y tablero por etapas, vínculo con el expediente del animal y aviso de solicitudes estancadas
 - Adopciones particulares
 - Reportes ciudadano y seguimiento
-- Moderación de denuncias de la comunidad desde Soporte (requiere las funciones `mod_*` de Supabase)
 - Donaciones / finanzas en Supabase: ingresos y gastos por categoría, gráfica de los últimos 6 meses, filtros por periodo y exportación a CSV
 
 ## Requisitos
@@ -71,8 +70,6 @@ Para crear solo los perfiles y roles de staff sin instalar las demás tablas del
 Para crear solo la tabla de solicitudes internas del refugio, ejecuta [supabase-shelter-adoptions.sql](supabase-shelter-adoptions.sql). No modifica `adoption_requests` de Android.
 
 Antes de ejecutar el esquema en el proyecto compartido, coordina el orden de scripts con el equipo Android y revisa cualquier tabla compartida adicional. No ejecutes una copia anterior del esquema que use los nombres `profiles` o `adoption_requests`.
-
-Los ejemplos para `mod_list_reports`, `mod_resolve_report`, `mod_restore`, `mod_get_chat_context` y Realtime están en [docs/moderacion-nextjs.md](docs/moderacion-nextjs.md). Las consultas de chat deben originarse siempre desde un reporte y usar las RPC `mod_*`.
 
 Para habilitar únicamente las fotos de perfil, ejecuta [supabase-profile-storage.sql](supabase-profile-storage.sql) en el SQL Editor. Ese archivo crea el bucket privado y sus políticas sin modificar tablas de la app Android.
 

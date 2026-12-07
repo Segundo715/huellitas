@@ -41,7 +41,6 @@ const routeAccess: Array<{ prefix: string; roles: AppRole[] }> = [
   { prefix: '/eventos', roles: ALL_ROLES },
   { prefix: '/reportes', roles: ALL_ROLES },
   { prefix: '/reportes/alertas', roles: STAFF_ROLES },
-  { prefix: '/soporte', roles: STAFF_ROLES },
   { prefix: '/donaciones', roles: STAFF_ROLES },
   { prefix: '/usuarios', roles: ['admin'] },
 ];
