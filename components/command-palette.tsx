@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Check, CornerDownLeft, LogOut, Monitor, Moon, PawPrint, Search, Sparkles, Sun, type LucideIcon } from 'lucide-react';
+import { Check, LogOut, Moon, PawPrint, Search, Sparkles, Sun, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
-import { useTheme, type Theme } from '@/components/theme-provider';
+import { useTheme } from '@/components/theme-provider';
 import { Badge } from '@/components/ui/badge';
 import { STAFF_ROLES } from '@/lib/auth/roles';
 import { animalStatusVariant, listAnimals, type Animal } from '@/lib/data/animals';
@@ -20,7 +20,6 @@ type PaletteItem = {
   hint?: string;
   icon: LucideIcon;
   keywords: string;
-  shortcut?: string[];
   checked?: boolean;
   animal?: Animal;
   perform: () => void;
@@ -61,7 +60,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const router = useRouter();
   const pathname = usePathname();
   const { user, signOut } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [animals, setAnimals] = useState<Animal[] | null>(null);
@@ -106,7 +105,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           hint: section.title,
           icon: item.icon,
           keywords: item.keywords ?? '',
-          shortcut: item.shortcut ? ['G', item.shortcut] : undefined,
           perform: () => go(item.href),
         });
       }
@@ -125,10 +123,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       });
     }
 
-    const themes: Array<{ value: Theme; label: string; icon: LucideIcon }> = [
+    const themes: Array<{ value: 'light' | 'dark'; label: string; icon: LucideIcon }> = [
       { value: 'light', label: 'Tema claro', icon: Sun },
       { value: 'dark', label: 'Tema oscuro', icon: Moon },
-      { value: 'system', label: 'Tema del sistema', icon: Monitor },
     ];
     for (const option of themes) {
       list.push({
@@ -137,14 +134,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         label: option.label,
         icon: option.icon,
         keywords: 'apariencia modo color noche dia',
-        checked: theme === option.value,
+        checked: resolvedTheme === option.value,
         perform: () => setTheme(option.value),
       });
     }
 
     list.push({ id: 'signout', group: 'Cuenta', label: 'Cerrar sesión', icon: LogOut, keywords: 'salir logout', perform: () => { close(); void signOut(); } });
     return list;
-  }, [user, animals, theme, setTheme, signOut, router, pathname, onOpenChange]);
+  }, [user, animals, resolvedTheme, setTheme, signOut, router, pathname, onOpenChange]);
 
   const groups = useMemo(() => {
     const tokens = tokenize(query);
@@ -196,7 +193,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           className="fixed left-1/2 top-[10vh] z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-2xl border bg-popover/95 text-popover-foreground shadow-2xl ring-1 ring-black/5 backdrop-blur-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.97] data-[state=open]:slide-in-from-top-2 dark:ring-white/5"
         >
           <DialogPrimitive.Title className="sr-only">Paleta de comandos</DialogPrimitive.Title>
-          <DialogPrimitive.Description className="sr-only">Busca animales, secciones y acciones. Usa las flechas para moverte y Enter para abrir.</DialogPrimitive.Description>
+          <DialogPrimitive.Description className="sr-only">Busca animales, secciones y acciones.</DialogPrimitive.Description>
 
           <div className="flex items-center gap-3 border-b px-4">
             <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
@@ -212,7 +209,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               aria-expanded="true"
               className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
-            <kbd className="kbd hidden sm:inline-flex">Esc</kbd>
           </div>
 
           <div ref={listRef} id="command-list" role="listbox" className="max-h-[min(60vh,440px)] overflow-y-auto p-2">
@@ -261,14 +257,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                         </span>
                         {item.animal ? <Badge variant={animalStatusVariant(item.animal.status)}>{item.animal.status}</Badge> : null}
                         {item.checked ? <Check className="h-4 w-4 text-primary" /> : null}
-                        {item.shortcut ? (
-                          <span className="hidden items-center gap-1 sm:flex">
-                            {item.shortcut.map((key) => (
-                              <kbd key={key} className="kbd">{key}</kbd>
-                            ))}
-                          </span>
-                        ) : null}
-                        {active ? <CornerDownLeft className="h-4 w-4 shrink-0 text-primary" /> : null}
                       </button>
                     );
                   })}
@@ -277,14 +265,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             )}
           </div>
 
-          <div className="flex items-center gap-4 border-t bg-muted/40 px-4 py-2.5 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1.5"><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> navegar</span>
-            <span className="flex items-center gap-1.5"><kbd className="kbd">↵</kbd> abrir</span>
-            <span className="hidden items-center gap-1.5 sm:flex"><kbd className="kbd">G</kbd> + letra para saltar de sección</span>
-            <span className="ml-auto flex items-center gap-1.5 font-medium">
-              <PawPrint className="h-3.5 w-3.5 text-primary" /> Huellitas
-            </span>
-          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

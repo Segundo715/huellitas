@@ -24,8 +24,6 @@ export type NavItem = {
   label: string;
   href: string;
   icon: LucideIcon;
-  /** Tecla que, tras pulsar «G», abre la sección (p. ej. G + A). */
-  shortcut?: string;
   keywords?: string;
 };
 
@@ -34,22 +32,22 @@ export type NavSection = { title: string; items: NavItem[] };
 export const navSections: NavSection[] = [
   {
     title: 'General',
-    items: [{ label: 'Dashboard', href: '/', icon: LayoutDashboard, shortcut: 'D', keywords: 'inicio resumen panel' }],
+    items: [{ label: 'Dashboard', href: '/', icon: LayoutDashboard, keywords: 'inicio resumen panel' }],
   },
   {
     title: 'Refugio',
     items: [
-      { label: 'Expedientes', href: '/animales', icon: PawPrint, shortcut: 'A', keywords: 'animales perros gatos' },
-      { label: 'Seguimiento', href: '/animales/seguimiento', icon: ClipboardList, shortcut: 'B', keywords: 'bienestar recordatorios' },
-      { label: 'Inventario', href: '/inventario', icon: Package, shortcut: 'I', keywords: 'stock insumos alimento medicinas' },
-      { label: 'Agenda', href: '/agenda', icon: CalendarDays, shortcut: 'C', keywords: 'citas calendario tareas' },
+      { label: 'Expedientes', href: '/animales', icon: PawPrint, keywords: 'animales perros gatos' },
+      { label: 'Seguimiento', href: '/animales/seguimiento', icon: ClipboardList, keywords: 'bienestar recordatorios' },
+      { label: 'Inventario', href: '/inventario', icon: Package, keywords: 'stock insumos alimento medicinas' },
+      { label: 'Agenda', href: '/agenda', icon: CalendarDays, keywords: 'citas calendario tareas' },
     ],
   },
   {
     title: 'Adopciones',
     items: [
-      { label: 'Solicitudes', href: '/adopciones', icon: Heart, shortcut: 'S', keywords: 'adoptantes' },
-      { label: 'Tablero', href: '/adopciones/solicitudes', icon: Columns3, shortcut: 'T', keywords: 'kanban etapas' },
+      { label: 'Solicitudes', href: '/adopciones', icon: Heart, keywords: 'adoptantes' },
+      { label: 'Tablero', href: '/adopciones/solicitudes', icon: Columns3, keywords: 'kanban etapas' },
       { label: 'Particulares', href: '/adopciones/particulares', icon: Home, keywords: 'publicaciones' },
       { label: 'Página pública', href: '/adopta', icon: Globe, keywords: 'catálogo web adoptantes visitantes sitio' },
     ],
@@ -57,17 +55,17 @@ export const navSections: NavSection[] = [
   {
     title: 'Comunidad',
     items: [
-      { label: 'Voluntariado', href: '/voluntariado', icon: Handshake, shortcut: 'V', keywords: 'turnos equipos' },
-      { label: 'Eventos', href: '/eventos', icon: PartyPopper, shortcut: 'E', keywords: 'ferias campañas' },
-      { label: 'Donaciones', href: '/donaciones', icon: DollarSign, shortcut: 'F', keywords: 'finanzas dinero ingresos gastos' },
+      { label: 'Voluntariado', href: '/voluntariado', icon: Handshake, keywords: 'turnos equipos' },
+      { label: 'Eventos', href: '/eventos', icon: PartyPopper, keywords: 'ferias campañas' },
+      { label: 'Donaciones', href: '/donaciones', icon: DollarSign, keywords: 'finanzas dinero ingresos gastos' },
     ],
   },
   {
     title: 'Gestión',
     items: [
-      { label: 'Reportes', href: '/reportes', icon: BarChart3, shortcut: 'R', keywords: 'ciudadanos denuncias' },
+      { label: 'Reportes', href: '/reportes', icon: BarChart3, keywords: 'ciudadanos denuncias' },
       { label: 'Alertas', href: '/reportes/alertas', icon: AlertTriangle, keywords: 'avisos urgentes' },
-      { label: 'Usuarios', href: '/usuarios', icon: Users, shortcut: 'U', keywords: 'equipo roles permisos' },
+      { label: 'Usuarios', href: '/usuarios', icon: Users, keywords: 'equipo roles permisos' },
     ],
   },
 ];

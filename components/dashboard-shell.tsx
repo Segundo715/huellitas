@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { AlertTriangle, Bell, Database, FlaskConical, Keyboard, LogOut, Menu, Monitor, Moon, PawPrint, Search, Sun, UserRound, X } from 'lucide-react';
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AlertTriangle, Bell, Database, FlaskConical, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, PawPrint, Search, Sun, UserRound, X } from 'lucide-react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/components/auth-provider';
 import { BrandLogo } from '@/components/brand-logo';
@@ -11,7 +11,6 @@ import { CommandPalette } from '@/components/command-palette';
 import { useTheme } from '@/components/theme-provider';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserAvatar } from '@/components/user-avatar';
-import { ModKey } from '@/components/mod-key';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -19,7 +18,6 @@ import { getRoleLabel, STAFF_ROLES, type AppRole } from '@/lib/auth/roles';
 import { inventoryAlerts, listInventory } from '@/lib/data/inventory';
 import { isActivePath, visibleSections } from '@/lib/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { useHotkeys } from '@/lib/use-hotkeys';
 import { cn } from '@/lib/utils';
 
 function initialsOf(name: string) {
@@ -87,7 +85,6 @@ function Sidebar({ role, pathname, onNavigate, mode, onOpenPalette }: { role: Ap
         >
           <Search className="h-4 w-4" />
           <span className="flex-1 text-left">Buscar…</span>
-          <kbd className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400"><ModKey /> K</kbd>
         </button>
       </div>
 
@@ -119,9 +116,6 @@ function Sidebar({ role, pathname, onNavigate, mode, onOpenPalette }: { role: Ap
                   >
                     <Icon aria-hidden="true" className={cn('h-4 w-4 shrink-0 transition-all duration-300', active ? 'scale-110 text-sky-300' : 'group-hover:-rotate-6 group-hover:scale-110 group-hover:text-sky-300')} />
                     <span className="flex-1">{item.label}</span>
-                    {item.shortcut ? (
-                      <span className="hidden text-[10px] font-semibold tracking-wider text-slate-600 opacity-0 transition group-hover:opacity-100 xl:inline">G {item.shortcut}</span>
-                    ) : null}
                   </Link>
                 );
               })}
@@ -161,34 +155,13 @@ function DeniedNotice() {
   return null;
 }
 
-function ShortcutsHelp() {
-  const rows: Array<[string[], string]> = [
-    [['Ctrl/⌘', 'K'], 'Abrir la paleta de comandos'],
-    [['/'], 'Buscar rápidamente'],
-    [['G', 'D'], 'Ir al dashboard'],
-    [['G', 'A'], 'Ir a expedientes'],
-    [['G', 'I'], 'Ir a inventario'],
-    [['G', 'S'], 'Ir a solicitudes'],
-    [['G', 'F'], 'Ir a donaciones'],
-  ];
-  return (
-    <div className="space-y-1.5 px-2.5 pb-2 text-xs">
-      {rows.map(([keys, label]) => (
-        <div key={label} className="flex items-center justify-between gap-3 text-muted-foreground">
-          <span>{label}</span>
-          <span className="flex gap-1">{keys.map((key) => <kbd key={key} className="kbd">{key}</kbd>)}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, status, mode, signOut } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [alerts, setAlerts] = useState<ReturnType<typeof inventoryAlerts>>([]);
 
@@ -210,19 +183,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       .catch(() => setAlerts([]));
   }, [isStaff, pathname]);
 
-  const goTo = useCallback(
-    (key: string) => {
-      if (!user) return;
-      const target = visibleSections(user.role)
-        .flatMap((section) => section.items)
-        .find((item) => item.shortcut === key);
-      if (target) router.push(target.href);
-    },
-    [user, router],
-  );
-
-  useHotkeys({ onPalette: () => setPaletteOpen((open) => !open), onGoTo: goTo });
-
   if (status !== 'authenticated' || !user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
@@ -242,7 +202,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 overflow-hidden border-r border-white/5 bg-sidebar p-5 lg:block">
+      <aside
+        id="desktop-sidebar"
+        aria-hidden={!sidebarOpen}
+        className={cn('fixed inset-y-0 left-0 z-30 hidden w-64 overflow-hidden border-r border-white/5 bg-sidebar p-5', sidebarOpen && 'lg:block')}
+      >
         <Sidebar role={user.role} pathname={pathname} mode={mode} onOpenPalette={() => setPaletteOpen(true)} />
       </aside>
 
@@ -262,11 +226,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <Sidebar role={user.role} pathname={pathname} mode={mode} onNavigate={() => setMobileMenuOpen(false)} onOpenPalette={() => setPaletteOpen(true)} />
       </aside>
 
-      <div className="lg:pl-64">
+      <div className={cn('min-h-screen transition-[padding] duration-300', sidebarOpen && 'lg:pl-64')}>
         <header className="sticky top-0 z-20 border-b border-border/60 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <Button variant="outline" size="icon" className="lg:hidden" onClick={() => setMobileMenuOpen(true)} aria-label="Abrir menú">
               <Menu />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="hidden lg:inline-flex"
+              onClick={() => setSidebarOpen((open) => !open)}
+              aria-label={sidebarOpen ? 'Ocultar barra lateral' : 'Mostrar barra lateral'}
+              aria-expanded={sidebarOpen}
+              aria-controls="desktop-sidebar"
+              title={sidebarOpen ? 'Ocultar barra lateral' : 'Mostrar barra lateral'}
+            >
+              {sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
             </Button>
 
             <button
@@ -277,10 +253,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             >
               <Search className="h-4 w-4 transition-colors group-hover:text-primary" />
               <span className="flex-1 truncate text-left">{isStaff ? 'Buscar animales, secciones o acciones…' : 'Buscar secciones o acciones…'}</span>
-              <span className="hidden items-center gap-1 sm:flex">
-                <kbd className="kbd"><ModKey /></kbd>
-                <kbd className="kbd">K</kbd>
-              </span>
             </button>
 
             <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -346,20 +318,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Apariencia</p>
-                  <div className="grid grid-cols-3 gap-1 px-1 pb-1">
+                  <div className="grid grid-cols-2 gap-1 px-1 pb-1">
                     {([
                       ['light', 'Claro', Sun],
                       ['dark', 'Oscuro', Moon],
-                      ['system', 'Sistema', Monitor],
                     ] as const).map(([value, label, Icon]) => (
                       <button
                         key={value}
                         type="button"
                         onClick={(event) => setTheme(value, { x: event.clientX, y: event.clientY })}
-                        aria-pressed={theme === value}
+                        aria-pressed={resolvedTheme === value}
                         className={cn(
                           'flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-xs font-medium transition',
-                          theme === value ? 'border-primary/50 bg-primary/10 text-foreground' : 'border-transparent text-muted-foreground hover:bg-muted',
+                          resolvedTheme === value ? 'border-primary/50 bg-primary/10 text-foreground' : 'border-transparent text-muted-foreground hover:bg-muted',
                         )}
                       >
                         <Icon className="h-4 w-4" />
@@ -367,11 +338,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                       </button>
                     ))}
                   </div>
-                  <DropdownMenuSeparator />
-                  <p className="flex items-center gap-1.5 px-2.5 pb-1.5 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    <Keyboard className="h-3 w-3" /> Atajos
-                  </p>
-                  <ShortcutsHelp />
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => void signOut()} className="text-destructive focus:bg-rose-50 focus:text-destructive">
                     <LogOut /> Cerrar sesión

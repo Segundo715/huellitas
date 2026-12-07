@@ -11,7 +11,7 @@ const highlights = [
   { icon: PawPrint, title: 'Expedientes completos', text: 'Fotos, historial médico y estado de cada animal.' },
   { icon: Package, title: 'Inventario inteligente', text: 'Alertas automáticas de stock bajo y caducidad.' },
   { icon: HeartHandshake, title: 'Adopciones y Pulso del refugio', text: 'Tablero por etapas y un índice de salud en tiempo real.' },
-  { icon: Command, title: 'Paleta de comandos', text: 'Busca «gatos en tratamiento» y actúa con Ctrl K.' },
+  { icon: Command, title: 'Paleta de comandos', text: 'Busca animales, secciones y acciones desde el panel.' },
   { icon: ClipboardCheck, title: 'Roles y permisos', text: 'Admin, operador y voluntario con accesos distintos.' },
 ];
 

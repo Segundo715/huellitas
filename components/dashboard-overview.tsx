@@ -26,7 +26,6 @@ import {
 import { useAuth } from '@/components/auth-provider';
 import { CashflowChart } from '@/components/finances/cashflow-chart';
 import { AnimatedNumber } from '@/components/animated-number';
-import { ModKey } from '@/components/mod-key';
 import { StatCard } from '@/components/page-header';
 import { PulseFactors, PulseRing, computePulse } from '@/components/shelter-pulse';
 import { Badge } from '@/components/ui/badge';
@@ -94,9 +93,6 @@ function Hero({ name, summary, children }: { name: string; summary: React.ReactN
             {greeting()}, <span className="bg-gradient-to-r from-sky-300 via-indigo-300 to-orange-300 bg-clip-text text-transparent">{name}</span>
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{summary}</p>
-          <p className="mt-4 hidden items-center gap-2 text-xs text-slate-400 sm:flex">
-            Pulsa <kbd className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-semibold text-slate-200"><ModKey /> K</kbd> para buscar o actuar sin soltar el teclado.
-          </p>
         </div>
         {children}
       </div>
