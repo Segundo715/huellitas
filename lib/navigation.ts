@@ -5,7 +5,7 @@ import {
   ClipboardList,
   Columns3,
   DollarSign,
-  Globe,
+  ExternalLink,
   HandCoins,
   Handshake,
   Heart,
@@ -25,6 +25,8 @@ export type NavItem = {
   href: string;
   icon: LucideIcon;
   keywords?: string;
+  visibleTo?: AppRole[];
+  openInNewTab?: boolean;
 };
 
 export type NavSection = { title: string; items: NavItem[] };
@@ -49,7 +51,12 @@ export const navSections: NavSection[] = [
       { label: 'Solicitudes', href: '/adopciones', icon: Heart, keywords: 'adoptantes' },
       { label: 'Tablero', href: '/adopciones/solicitudes', icon: Columns3, keywords: 'kanban etapas' },
       { label: 'Particulares', href: '/adopciones/particulares', icon: Home, keywords: 'publicaciones' },
-      { label: 'Página pública', href: '/adopta', icon: Globe, keywords: 'catálogo web adoptantes visitantes sitio' },
+    ],
+  },
+  {
+    title: 'Sitio público',
+    items: [
+      { label: 'Página pública', href: '/adopta', icon: ExternalLink, keywords: 'catálogo web adoptantes visitantes sitio', visibleTo: ['admin'], openInNewTab: true },
     ],
   },
   {
@@ -88,7 +95,10 @@ export function isActivePath(pathname: string, href: string) {
 
 export function visibleSections(role: AppRole): NavSection[] {
   return navSections
-    .map((section) => ({ ...section, items: section.items.filter((item) => canAccessPath(role, item.href)) }))
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => item.visibleTo ? item.visibleTo.includes(role) : canAccessPath(role, item.href)),
+    }))
     .filter((section) => section.items.length > 0);
 }
 

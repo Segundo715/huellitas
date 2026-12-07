@@ -107,6 +107,8 @@ function Sidebar({ role, pathname, onNavigate, mode, onOpenPalette }: { role: Ap
                   <Link
                     key={item.href}
                     href={item.href}
+                    target={item.openInNewTab ? '_blank' : undefined}
+                    rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cn(

@@ -105,7 +105,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           hint: section.title,
           icon: item.icon,
           keywords: item.keywords ?? '',
-          perform: () => go(item.href),
+          perform: () => {
+            if (item.openInNewTab) {
+              close();
+              window.open(item.href, '_blank', 'noopener,noreferrer');
+            } else {
+              go(item.href);
+            }
+          },
         });
       }
     }
