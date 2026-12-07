@@ -77,6 +77,8 @@ Antes de ejecutar el esquema en el proyecto compartido, coordina el orden de scr
 
 Para habilitar únicamente las fotos de perfil, ejecuta [supabase-profile-storage.sql](supabase-profile-storage.sql) en el SQL Editor. Ese archivo crea el bucket privado y sus políticas sin modificar tablas de la app Android.
 
+Para que otra app consulte datos de este panel, ejecuta [supabase-share-to-friend-readonly.sql](supabase-share-to-friend-readonly.sql) en el Supabase principal. Expone públicamente, en modo de solo lectura, únicamente animales con estado `Disponible` y datos básicos de eventos futuros; no incluye notas internas, contactos, ubicación ni descripción del evento. La app consumidora debe consultar las vistas `huellitas_panel_available_animals` y `huellitas_panel_upcoming_events` para mostrarlos; crear las vistas por sí solo no cambia la interfaz de esa app. Usa solo URL y clave publicable, nunca una clave `sb_secret_*` o `service_role`.
+
 ### Seguridad
 - Cabeceras HTTP de seguridad en todas las respuestas (`next.config.ts`): sin iframes externos, `nosniff`, HSTS y política de permisos.
 - La sesión vive en cookies de Supabase y el **middleware** valida el usuario y su rol en cada petición (`lib/auth/roles.ts` define qué rol entra a cada ruta).
