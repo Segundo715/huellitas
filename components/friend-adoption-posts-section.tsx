@@ -46,7 +46,7 @@ export function FriendAdoptionPostsSection() {
     <section className="space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold">Adopciones de la base compartida</h2>
+          <h2 className="font-display text-xl font-bold">Publicaciones de adopción compartidas</h2>
           <p className="mt-1 text-sm text-muted-foreground">Publicaciones visibles y aprobadas, en solo lectura.</p>
         </div>
         {configured ? (

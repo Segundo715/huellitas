@@ -31,7 +31,7 @@ function FriendAnimalPhoto({ animal, client }: { animal: PublicAnimal; client: N
   );
 }
 
-export function FriendAnimalsSection() {
+export function FriendAnimalsSection({ availableOnly = false }: { availableOnly?: boolean } = {}) {
   const [animals, setAnimals] = useState<PublicAnimal[]>([]);
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(false);
@@ -49,14 +49,14 @@ export function FriendAnimalsSection() {
 
     setLoading(true);
     try {
-      setAnimals(await listFriendAnimals(friendClient));
+      setAnimals(await listFriendAnimals(friendClient, availableOnly));
       setError('');
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'No se pudieron cargar los animales compartidos.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [availableOnly]);
 
   useEffect(() => {
     void load();
@@ -66,8 +66,12 @@ export function FriendAnimalsSection() {
     <section className="space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold">Animales compartidos</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Solo lectura · datos públicos de la otra app</p>
+          <h2 className="font-display text-xl font-bold">
+            {availableOnly ? 'Animales en adopción de la base compartida' : 'Animales compartidos'}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {availableOnly ? 'Solo animales con estado Disponible · solo lectura' : 'Solo lectura · datos públicos de la otra app'}
+          </p>
         </div>
         {configured ? (
           <Button variant="outline" onClick={() => void load()} disabled={loading} aria-label="Recargar animales compartidos">
@@ -101,7 +105,7 @@ export function FriendAnimalsSection() {
       ) : animals.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            No hay animales disponibles o reservados para compartir.
+            {availableOnly ? 'No hay animales disponibles para adopción compartidos.' : 'No hay animales disponibles o reservados para compartir.'}
           </CardContent>
         </Card>
       ) : (

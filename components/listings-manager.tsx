@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cat, Check, Dog, Home, ImagePlus, Loader2, Mail, MapPin, MessageCircle, MoreHorizontal, PawPrint, PencilLine, Phone, Plus, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
+import { FriendAnimalsSection } from '@/components/friend-animals-section';
 import { FriendAdoptionPostsSection } from '@/components/friend-adoption-posts-section';
 import { FilterChip, PageHeader, StatCard } from '@/components/page-header';
 import { EmptyState, ErrorBanner, FieldError } from '@/components/states';
@@ -325,6 +326,7 @@ export function ListingsManager() {
         </div>
       )}
 
+      <FriendAnimalsSection availableOnly />
       <FriendAdoptionPostsSection />
 
       <ListingFormDialog open={formOpen} onOpenChange={setFormOpen} listing={editing} onSaved={upsert} />
