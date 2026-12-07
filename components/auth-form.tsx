@@ -20,9 +20,10 @@ const loginSchema = z.object({
 type Field = keyof z.infer<typeof loginSchema>;
 type FieldErrors = Partial<Record<Field, string>>;
 
-// Evita redirecciones abiertas: solo rutas internas.
+// Evita redirecciones abiertas: solo rutas internas. Se rechazan «//», «\\» (algunos navegadores la tratan como «/») y caracteres de control.
 function safeNext(next: string | undefined) {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
+  return [...next].some((char) => char.charCodeAt(0) < 32) ? '/' : next;
 }
 
 const errorMessages: Record<string, string> = {

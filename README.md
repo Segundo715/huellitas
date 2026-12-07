@@ -20,6 +20,7 @@ Panel administrativo para gestionar un refugio de animales, su inventario, solic
 - Solicitudes de adopción en Supabase: vista de lista y tablero por etapas, vínculo con el expediente del animal y aviso de solicitudes estancadas
 - Adopciones particulares
 - Reportes ciudadano y seguimiento
+- Moderación de denuncias de la comunidad desde Soporte (requiere las funciones `mod_*` de Supabase)
 - Donaciones / finanzas en Supabase: ingresos y gastos por categoría, gráfica de los últimos 6 meses, filtros por periodo y exportación a CSV
 
 ## Requisitos
