@@ -44,6 +44,8 @@ Crea tu archivo `.env.local` con estas variables:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_reemplazar
+NEXT_PUBLIC_FRIEND_SUPABASE_URL=
+NEXT_PUBLIC_FRIEND_SUPABASE_PUBLISHABLE_KEY=
 NEXT_PUBLIC_DEMO_MODE=false
 NEXT_PUBLIC_SITE_URL=https://tu-dominio.com
 ```
@@ -51,6 +53,8 @@ NEXT_PUBLIC_SITE_URL=https://tu-dominio.com
 `NEXT_PUBLIC_SITE_URL` es la dirección pública del sitio: se usa en el sitemap y en la vista previa (foto y texto) que aparece al compartir el perfil de un animal por WhatsApp o redes. En Vercel se toma sola del dominio de producción.
 
 La clave publicable se utiliza con RLS. No pongas claves `sb_secret_*` ni `service_role` en variables `NEXT_PUBLIC_*` ni en el navegador. El modo real es el predeterminado. El demo solo se habilita localmente, fuera de producción, configurando explícitamente `NEXT_PUBLIC_DEMO_MODE=true`; jamás se usa para autorizar el sitio publicado.
+
+La fuente externa es opcional y solo lectura. En el proyecto compartido, el propietario debe revisar y ejecutar `supabase-friend-animals-readonly.sql`; la vista expone únicamente animales disponibles o reservados y sus campos de presentación, nunca notas internas ni ubicación. El bucket público `sos_imagenes` se usa para las fotos. Configura la URL y publishable key de ese proyecto en `.env.local` y en Vercel; no uses una clave `sb_secret_*`.
 
 ## Conectar Supabase (modo real)
 

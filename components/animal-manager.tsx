@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Eye, HeartHandshake, MoreHorizontal, PawPrint, PencilLine, Plus, RefreshCw, Search, Stethoscope, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AnimalFormDialog } from '@/components/animals/animal-form-dialog';
+import { FriendAnimalsSection } from '@/components/friend-animals-section';
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
 import { FilterChip, PageHeader, StatCard } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -280,6 +281,8 @@ export function AnimalManager() {
           </>
         )}
       </Card>
+
+      <FriendAnimalsSection />
 
       <AnimalFormDialog open={formOpen} onOpenChange={setFormOpen} animal={editing} onSaved={handleSaved} />
       <ConfirmDeleteDialog
