@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { HeartHandshake, LogIn, PawPrint } from 'lucide-react';
 import { BrandLogo } from '@/components/brand-logo';
-import { InstallAppButton } from '@/components/public/install-app-button';
+import { DownloadAppButton } from '@/components/public/download-app-button';
 import { Reveal } from '@/components/public/reveal';
 import { ScrollProgress } from '@/components/public/scroll-progress';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -25,7 +25,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/login" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-muted-foreground transition hover:bg-muted hover:text-foreground" title="Acceso para el equipo del refugio">
               <LogIn className="h-4 w-4" /> <span className="hidden sm:inline">Equipo</span>
             </Link>
-            <InstallAppButton />
+            <DownloadAppButton />
           </nav>
         </div>
       </header>
