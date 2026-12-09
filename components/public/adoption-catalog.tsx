@@ -121,8 +121,8 @@ export function AdoptionCatalog() {
                 <a href="#como-adoptar">¿Cómo funciona?</a>
               </Button>
             </div>
-            <FriendAdoptionHeroCollage posts={friendHeroPosts} />
           </div>
+          <FriendAdoptionHeroCollage posts={friendHeroPosts} />
         </div>
         <a href="#animales" className="mx-auto mb-4 hidden w-fit animate-bounce text-muted-foreground lg:block" aria-label="Bajar a los animales">
           <ArrowDown className="h-5 w-5" />

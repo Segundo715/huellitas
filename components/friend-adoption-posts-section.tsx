@@ -45,9 +45,7 @@ export function FriendAdoptionHeroCollage({ posts }: { posts: FriendAdoptionHero
               className="group relative block h-full w-full overflow-hidden rounded-3xl border-4 border-card shadow-lift transition-transform duration-500 hover:z-10 hover:scale-105"
             >
               <Image src={post.photoUrl} alt="Mascota en adopción" width={640} height={640} unoptimized className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <span className="line-clamp-2 absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-10 text-sm font-bold text-white">
-                {post.description?.trim() || 'En adopción'}
-              </span>
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-10 text-sm font-bold text-white">En adopción</span>
             </Link>
           </div>
         ))}
