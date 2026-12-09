@@ -14,13 +14,54 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { createFriendClient, getFriendPhotoUrl } from '@/lib/supabase/friend-client';
 
 type FeedProps = { publicCatalog?: false };
+export type FriendAdoptionHeroPost = { id: string; description: string | null; photoUrl: string };
 type CatalogProps = {
   publicCatalog: true;
   search: string;
   onlyFavorites: boolean;
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
+  onHeroPostsLoaded?: (posts: FriendAdoptionHeroPost[]) => void;
 };
+
+const HERO_SLOTS = [
+  'left-0 top-8 h-56 w-56 -rotate-6',
+  'right-6 top-0 h-44 w-44 rotate-6',
+  'bottom-0 left-20 h-48 w-48 rotate-3',
+  'bottom-0 right-0 h-52 w-52 -rotate-3',
+];
+
+export function FriendAdoptionHeroCollage({ posts }: { posts: FriendAdoptionHeroPost[] }) {
+  if (!posts.length) return null;
+
+  return (
+    <>
+      <div role="region" aria-label="Fotos de adopciones compartidas" className="relative hidden h-[27rem] [perspective:1000px] lg:block">
+        {posts.slice(0, 4).map((post, index) => (
+          <div key={post.id} className={`float-card absolute ${HERO_SLOTS[index]}`} style={{ animationDelay: `${index * -1.4}s` }}>
+            <Link
+              href={`/adopta/compartida/${post.id}`}
+              aria-label="Ver publicación compartida de adopción"
+              className="group relative block h-full w-full overflow-hidden rounded-3xl border-4 border-card shadow-lift transition-transform duration-500 hover:z-10 hover:scale-105"
+            >
+              <Image src={post.photoUrl} alt="Mascota en adopción" width={640} height={640} unoptimized className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <span className="line-clamp-2 absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-10 text-sm font-bold text-white">
+                {post.description?.trim() || 'En adopción'}
+              </span>
+            </Link>
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 flex gap-3 overflow-hidden lg:hidden">
+        {posts.slice(0, 4).map((post) => (
+          <Link key={post.id} href={`/adopta/compartida/${post.id}`} aria-label="Ver publicación compartida de adopción" className="relative aspect-square w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-card shadow-card">
+            <Image src={post.photoUrl} alt="Mascota en adopción" width={320} height={320} unoptimized className="h-full w-full object-cover" />
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+}
 
 export function FriendAdoptionPostsSection(props: FeedProps | CatalogProps = {}) {
   const [posts, setPosts] = useState<FriendAdoptionPost[]>([]);
@@ -28,32 +69,40 @@ export function FriendAdoptionPostsSection(props: FeedProps | CatalogProps = {})
   const [configured, setConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const catalogProps = props.publicCatalog === true ? props : null;
+  const onHeroPostsLoaded = catalogProps?.onHeroPostsLoaded;
 
   const load = useCallback(async () => {
     const friendClient = createFriendClient();
     setClient(friendClient);
     setConfigured(Boolean(friendClient));
     if (!friendClient) {
+      onHeroPostsLoaded?.([]);
       setLoading(false);
       return;
     }
 
     setLoading(true);
     try {
-      setPosts(await listFriendAdoptionPosts(friendClient));
+      const friendPosts = await listFriendAdoptionPosts(friendClient);
+      setPosts(friendPosts);
+      onHeroPostsLoaded?.(friendPosts.flatMap((post) => {
+        const photoUrl = getFriendPhotoUrl(post.image_url, friendClient);
+        return photoUrl ? [{ id: post.id, description: post.description, photoUrl }] : [];
+      }));
       setError('');
     } catch (loadError) {
+      onHeroPostsLoaded?.([]);
       setError(loadError instanceof Error ? loadError.message : 'No se pudieron cargar las adopciones compartidas.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onHeroPostsLoaded]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const catalogProps = props.publicCatalog === true ? props : null;
   const search = catalogProps ? normalize(catalogProps.search.trim()) : '';
   const visiblePosts = posts.filter((post) => {
     if (!catalogProps) return true;

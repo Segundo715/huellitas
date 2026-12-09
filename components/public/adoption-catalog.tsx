@@ -1,12 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowDown, CalendarHeart, ClipboardCheck, FileText, Heart, Home, IdCard, MessageCircleQuestion, PawPrint, Search, ShieldCheck, Sparkles, Stethoscope, X } from 'lucide-react';
-import { FriendAdoptionPostsSection } from '@/components/friend-adoption-posts-section';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowDown, CalendarHeart, ClipboardCheck, FileText, Heart, Home, IdCard, MessageCircleQuestion, PawPrint, RefreshCw, Search, ShieldCheck, Sparkles, Stethoscope, X } from 'lucide-react';
+import { FriendAdoptionHeroCollage, FriendAdoptionPostsSection, type FriendAdoptionHeroPost } from '@/components/friend-adoption-posts-section';
+import { AnimalCard } from '@/components/public/animal-card';
 import { PawTrail, RotatingWord } from '@/components/public/hero-fx';
 import { Reveal, RevealHeading } from '@/components/public/reveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { listAdoptableAnimals, type PublicAnimal } from '@/lib/data/public-adoption';
+import { normalize } from '@/lib/navigation';
+import { createClient } from '@/lib/supabase/client';
 import { useFavorites } from '@/lib/use-favorites';
 import { cn } from '@/lib/utils';
 
@@ -46,10 +51,38 @@ const CTA_PAWS = [
 ];
 
 export function AdoptionCatalog() {
+  const [animals, setAnimals] = useState<PublicAnimal[]>([]);
+  const [animalsLoading, setAnimalsLoading] = useState(true);
+  const [animalsError, setAnimalsError] = useState('');
+  const [friendHeroPosts, setFriendHeroPosts] = useState<FriendAdoptionHeroPost[]>([]);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [search, setSearch] = useState('');
   const favorites = useFavorites();
+  const loadAnimals = useCallback(async () => {
+    setAnimalsLoading(true);
+    try {
+      setAnimals(await listAdoptableAnimals(createClient()));
+      setAnimalsError('');
+    } catch (error) {
+      setAnimalsError(error instanceof Error ? error.message : 'No pudimos cargar a los animales. Intenta de nuevo.');
+    } finally {
+      setAnimalsLoading(false);
+    }
+  }, []);
+  const receiveFriendHeroPosts = useCallback((posts: FriendAdoptionHeroPost[]) => setFriendHeroPosts(posts), []);
+
+  useEffect(() => {
+    void loadAnimals();
+  }, [loadAnimals]);
+
+  const query = normalize(search.trim());
+  const visibleAnimals = useMemo(() => animals.filter((animal) => {
+    if (onlyFavorites && !favorites.ids.includes(animal.id)) return false;
+    return !query || normalize([animal.name, animal.type, animal.breed, animal.public_description].filter(Boolean).join(' ')).includes(query);
+  }), [animals, favorites.ids, onlyFavorites, query]);
   const activeFilters = Boolean(search || onlyFavorites);
+  const favoriteCount = favorites.ids.filter((id) => id.startsWith('friend-post:')).length
+    + animals.filter((animal) => favorites.ids.includes(animal.id)).length;
   const clearFilters = () => {
     setOnlyFavorites(false);
     setSearch('');
@@ -65,7 +98,7 @@ export function AdoptionCatalog() {
           <div className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
         </div>
         <PawTrail />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-1">
+        <div className={cn('mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16', friendHeroPosts.length ? 'lg:grid-cols-[1.1fr_1fr]' : 'lg:grid-cols-1')}>
           <div className="animate-page min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> Adopción responsable
@@ -78,16 +111,17 @@ export function AdoptionCatalog() {
               te está esperando.
             </h1>
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-              Explora las publicaciones de adopción compartidas desde la app de nuestro amigo. Revisa cada historia y envía tu solicitud para conocer más.
+              Conoce los animales disponibles de nuestro refugio y las publicaciones de adopción compartidas desde la app de nuestro amigo.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button size="lg" asChild>
-                <a href="#animales"><PawPrint /> Ver publicaciones</a>
+                <a href="#animales"><PawPrint /> Ver animales en adopción</a>
               </Button>
               <Button size="lg" variant="outline" asChild>
                 <a href="#como-adoptar">¿Cómo funciona?</a>
               </Button>
             </div>
+            <FriendAdoptionHeroCollage posts={friendHeroPosts} />
           </div>
         </div>
         <a href="#animales" className="mx-auto mb-4 hidden w-fit animate-bounce text-muted-foreground lg:block" aria-label="Bajar a los animales">
@@ -100,18 +134,18 @@ export function AdoptionCatalog() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <RevealHeading>Conócelos</RevealHeading>
-            <Reveal delay={120}><p className="mt-1 text-muted-foreground">Publicaciones e imágenes compartidas desde la app de adopción de nuestro amigo.</p></Reveal>
+            <Reveal delay={120}><p className="mt-1 text-muted-foreground">Animales de Huellitas y publicaciones compartidas desde la app de nuestro amigo.</p></Reveal>
           </div>
         </div>
 
         <Reveal delay={150} className="mt-6 grid gap-3 rounded-3xl border bg-card p-4 shadow-card sm:grid-cols-[1fr_auto]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar publicaciones…" className="pl-9" aria-label="Buscar publicaciones de adopción compartidas" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar animales o publicaciones…" className="pl-9" aria-label="Buscar animales o publicaciones de adopción" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => setOnlyFavorites((v) => !v)} aria-pressed={onlyFavorites} className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition', onlyFavorites ? 'border-rose-400 bg-rose-50 text-rose-600' : 'hover:border-primary/40')}>
-              <Heart className={cn('h-3.5 w-3.5', onlyFavorites && 'fill-current')} /> Mis favoritos ({favorites.ids.filter((id) => id.startsWith('friend-post:')).length})
+              <Heart className={cn('h-3.5 w-3.5', onlyFavorites && 'fill-current')} /> Mis favoritos ({favoriteCount})
             </button>
             {activeFilters ? (
               <Button variant="ghost" size="sm" onClick={clearFilters}><X /> Limpiar</Button>
@@ -119,12 +153,49 @@ export function AdoptionCatalog() {
           </div>
         </Reveal>
 
+        <div className="mt-8">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-xl font-bold">Animales de nuestro refugio</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Los animales marcados como disponibles o reservados aparecen aquí.</p>
+            </div>
+            <Button variant="outline" onClick={() => void loadAnimals()} disabled={animalsLoading} aria-label="Actualizar animales del refugio">
+              <RefreshCw className={animalsLoading ? 'animate-spin' : undefined} />
+            </Button>
+          </div>
+
+          {animalsError ? (
+            <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{animalsError}</p>
+          ) : animalsLoading ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="aspect-[4/5] w-full rounded-3xl" />)}
+            </div>
+          ) : visibleAnimals.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleAnimals.map((animal) => (
+                <AnimalCard
+                  key={animal.id}
+                  animal={animal}
+                  favorite={favorites.isFavorite(animal.id)}
+                  onToggleFavorite={() => favorites.toggle(animal.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-dashed px-4 py-10 text-center">
+              <p className="font-semibold">{onlyFavorites ? 'No tienes animales del refugio en favoritos.' : animals.length ? 'No hay animales que coincidan con la búsqueda.' : 'No hay animales del refugio publicados por ahora.'}</p>
+              {activeFilters ? <Button variant="outline" className="mt-4" onClick={clearFilters}>Ver todos</Button> : null}
+            </div>
+          )}
+        </div>
+
         <FriendAdoptionPostsSection
           publicCatalog
           search={search}
           onlyFavorites={onlyFavorites}
           favoriteIds={favorites.ids}
           onToggleFavorite={favorites.toggle}
+          onHeroPostsLoaded={receiveFriendHeroPosts}
         />
       </section>
 
