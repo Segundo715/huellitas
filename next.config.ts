@@ -38,7 +38,13 @@ const nextConfig: NextConfig = {
   // Hay otro package-lock.json en la carpeta de arriba; la raíz es esta.
   outputFileTracingRoot: process.cwd(),
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        source: '/Huellitas.apk',
+        headers: [{ key: 'Content-Disposition', value: 'attachment; filename="Huellitas.apk"' }],
+      },
+    ];
   },
 };
 
