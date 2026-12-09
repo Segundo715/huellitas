@@ -42,7 +42,6 @@ import {
   type FeedbackType,
 } from '@/lib/data/feedback';
 import { timeAgo } from '@/lib/data/reports';
-import { createClient } from '@/lib/supabase/client';
 import { createFriendClient } from '@/lib/supabase/friend-client';
 
 const STATUS_FILTERS: Array<{ label: string; value: FeedbackStatus | 'todos' }> = [
@@ -114,20 +113,6 @@ export function FeedbackManager() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  useEffect(() => {
-    let active = true;
-    const supabase = createClient();
-    if (!supabase) return;
-
-    void supabase.auth.getUser().then(({ data: { user } }) => {
-      if (active && user?.email) setFriendEmail(user.email);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!friendAuthenticated) return;
@@ -255,22 +240,24 @@ export function FeedbackManager() {
             <div>
               <h2 className="font-display text-lg font-bold">Conectar con la app de tu amigo</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Inicia sesión con la cuenta que tu amigo autorizó como moderador en su Supabase. Se consultan las quejas únicamente mediante las funciones protegidas de esa base.
+                Inicia sesión con una cuenta creada y autorizada como moderador en el Supabase de tu amigo. Es una cuenta distinta a la del panel; las quejas se consultan únicamente mediante las funciones protegidas de esa base.
               </p>
             </div>
-            <form className="space-y-3" onSubmit={(event) => void connectFriendAccount(event)}>
+            <form className="space-y-3" autoComplete="off" onSubmit={(event) => void connectFriendAccount(event)}>
               <Input
                 type="email"
-                autoComplete="username"
+                name="friend-supabase-email"
+                autoComplete="off"
                 required
                 value={friendEmail}
                 onChange={(event) => setFriendEmail(event.target.value)}
-                placeholder="Correo autorizado"
+                placeholder="Correo de la cuenta del Supabase amigo"
                 aria-label="Correo de la cuenta autorizada en la app del amigo"
               />
               <Input
                 type="password"
-                autoComplete="current-password"
+                name="friend-supabase-password"
+                autoComplete="new-password"
                 required
                 value={friendPassword}
                 onChange={(event) => setFriendPassword(event.target.value)}
