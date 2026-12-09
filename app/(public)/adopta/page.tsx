@@ -2,13 +2,12 @@ import type { Metadata } from 'next';
 import { AdoptionCatalog } from '@/components/public/adoption-catalog';
 
 export const metadata: Metadata = {
-  title: 'Adopta un perro o gato',
-  description: 'Perros y gatos rescatados, vacunados y esterilizados buscan una familia. Conócelos y envía tu solicitud de adopción en línea.',
+  title: 'Publicaciones de adopción',
+  description: 'Conoce las publicaciones de adopción compartidas y envía una solicitud para obtener más información.',
   alternates: { canonical: '/adopta' },
   openGraph: {
     title: 'Adopta en Huellitas',
-    description: 'Tu nuevo mejor amigo te está esperando. Conoce a los perros y gatos del refugio.',
-    images: ['/fotos/animales/luna.webp'],
+    description: 'Conoce las publicaciones de adopción compartidas y envía tu solicitud.',
   },
   twitter: { card: 'summary_large_image' },
 };

@@ -62,7 +62,16 @@ export function FriendAdoptionPostsSection(props: FeedProps | CatalogProps = {})
       && (!catalogProps.onlyFavorites || catalogProps.favoriteIds.includes(favoriteId));
   });
 
-  if (!configured && !loading) return null;
+  if (!configured && !loading) {
+    if (!catalogProps) return null;
+    return (
+      <Card>
+        <CardContent className="py-8 text-center text-sm text-muted-foreground">
+          Las publicaciones de adopción compartidas no están disponibles en este momento.
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (catalogProps) {
     return (
