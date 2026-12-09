@@ -19,6 +19,7 @@ Panel administrativo para gestionar un refugio de animales, su inventario, solic
 - Gestión de animales / expedientes
 - Inventario con control de stock y caducidad
 - Solicitudes de adopción en Supabase: vista de lista y tablero por etapas, vínculo con el expediente del animal y aviso de solicitudes estancadas
+- Quejas y sugerencias de la app Android para administración y operadores, atendidas mediante RPC de staff
 - Adopciones particulares
 - Reportes ciudadano y seguimiento
 - Donaciones / finanzas en Supabase: ingresos y gastos por categoría, gráfica de los últimos 6 meses, filtros por periodo y exportación a CSV

@@ -11,6 +11,7 @@ import {
   Heart,
   Home,
   LayoutDashboard,
+  MessageSquareText,
   Package,
   PartyPopper,
   PawPrint,
@@ -72,6 +73,7 @@ export const navSections: NavSection[] = [
     items: [
       { label: 'Reportes', href: '/reportes', icon: BarChart3, keywords: 'ciudadanos denuncias' },
       { label: 'Alertas', href: '/reportes/alertas', icon: AlertTriangle, keywords: 'avisos urgentes' },
+      { label: 'Quejas y sugerencias', href: '/quejas', icon: MessageSquareText, keywords: 'quejas sugerencias errores opiniones app comentarios' },
       { label: 'Usuarios', href: '/usuarios', icon: Users, keywords: 'equipo roles permisos' },
     ],
   },
